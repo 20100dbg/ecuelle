@@ -96,20 +96,31 @@ class Proxy:
 
             try:
                 packet_type, payload_length = p.parse_header(data, self.connection_state)
-                p.parse_packet(data, packet_type)
-                res = p.result
+                logger.debug(f"\n\n\n______________________________\n______________________________")
+                logger.debug(f"packet_type {packet_type} payload_length {payload_length} len {len(data)}")
+
+                if packet_type == Mssql.PacketType.PACKET_SMP and len(data) == 16:
+                    logger.debug(f"SMP packet, ignored")
+                else:
+                    p.parse_packet(data, packet_type)
+                    res = p.result
+
             except Exception as e:
                 logger.debug(f"listen_client Exception : {e}")
                 logger.debug(f"pkt=\n{Utils.print_hex(data)}")
                 res = Result(parse_error=str(e))
 
-            self.send_message(res)
+            try:
+                self.send_message(res)
 
-            if p.connection_state:
-                self.connection_state = p.connection_state
+                if p.connection_state:
+                    self.connection_state = p.connection_state
 
-            if self.conn_server:
-                self.conn_server.send(data)
+                self.conn_server.sendall(data)
+
+            except OSError:
+                logger.debug("Client socket forwarding failed")
+                break
 
         socketio.emit('status', {'client': 'disconnected'})
         self.conn_client.close()
@@ -134,20 +145,34 @@ class Proxy:
 
                 try:
                     packet_type, payload_length = p.parse_header(data, self.connection_state)
-                    p.parse_packet(data, packet_type)
-                    res = p.result
+                    logger.debug(f"\n\n\n______________________________\n______________________________")
+                    logger.debug(f"packet_type {packet_type} payload_length {payload_length} len {len(data)}")
+
+                    if packet_type == Mssql.PacketType.PACKET_SMP and len(data) == 16:
+                        logger.debug(f"SMP packet, ignored")
+                    else:
+                        p.parse_packet(data, packet_type)
+                        res = p.result
+
+
                 except Exception as e:
                     logger.debug(f"listen_server Exception : {e}")
                     logger.debug(f"pkt=\n{Utils.print_hex(data)}")
                     res = Result(parse_error=str(e))
 
-                self.send_message(res)
 
-                if p.connection_state:
-                    self.connection_state = p.connection_state
+                try:
+                    self.send_message(res)
 
-                if self.conn_client:
-                    self.conn_client.send(data)
+                    if p.connection_state:
+                        self.connection_state = p.connection_state
+
+                    self.conn_client.sendall(data)
+
+                except OSError:
+                    logger.debug("Client socket forwarding failed")
+                    break
+
 
             socketio.emit('status', {'server': 'disconnected'})
 

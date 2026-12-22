@@ -23,6 +23,12 @@ class Mssql:
 
 
     def parse_packet(self, pkt, packet_type):
+
+        if packet_type == Mssql.PacketType.PACKET_SMP:
+            pkt = pkt[16:]
+            packet_type = self.get_packet_type(pkt)
+
+
         if packet_type == Mssql.PacketType.PACKET_BATCH:
             self.connection_state = ConnectionState.WAIT_QUERY_RESPONSE
             self.parse_BATCH(pkt)
@@ -109,6 +115,10 @@ class Mssql:
             elif token_type == 0xab: #Info
                 token_length = int.from_bytes(pkt[idx+1:idx+3], "little")
                 idx += 3
+            elif token_type == 0x79: #ReturnStatus
+                token_length = 5
+            elif token_type == 0xfe: #DoneProc
+                break
             else:
                 logger.debug(f"Unknown packet, token_type={hex(token_type)} {token_type}")
 
@@ -216,12 +226,7 @@ class Mssql:
             
             fields.append(data)
 
-        while True:
-
-            if idx >= len(pkt) or \
-                (idx+4 == len(pkt) and pkt[idx:] == b"\x00\x00\x00\x00") or \
-                pkt[idx] == 0xfd:
-                break
+        while pkt[idx] == b"\xd1":
 
             idx += 1
 
@@ -353,6 +358,7 @@ class Mssql:
                     else:
                         field_value = pkt[idx+2:idx+2+field_length]
                         idx += 2
+
                     field_value = field_value.decode('utf-8')
 
                 elif fields[i]['type'] in [Mssql.FieldType.FIELD_TYPE_NCHAR.value,
@@ -432,7 +438,6 @@ class Mssql:
                 idx += field_length
                 row.append(field_value)
 
-
             result.append(row)
 
         self.result.cols = fields
@@ -473,5 +478,6 @@ class Mssql:
         PACKET_TM_REQUEST = 0x0e
         PACKET_PRELOGIN = 0x12
         PACKET_TLS = 0x17
+        PACKET_SMP = 0x53
         PACKET_UNKNOWN = 0xff
         
