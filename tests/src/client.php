@@ -37,9 +37,19 @@ function oldschool_postgres_query($config, $query, $parameters=null)
 function oldschool_mssql_query($config, $query, $parameters=null)
 {
     try {
-        $connectionInfo = ["Database" => $config['database'],"UID" => $config['user'],"PWD" => $config['password']];
-        $db = sqlsrv_connect($config['host'], $connectionInfo);
+        $connectionInfo = [
+            "Database" => $config['database'],
+            "UID" => $config['user'],
+            "PWD" => $config['password'],
+            "Encrypt" => false,
+        ];
+
+        $db = sqlsrv_connect($config['host'] . ',' . $config['port'], $connectionInfo);
+
         $result = sqlsrv_query($db, $query, $parameters ?? []);
+        if (!$result) {
+            return sqlsrv_errors();
+        }
 
         $data = [];
         while ($row = sqlsrv_fetch_array($result, SQLSRV_FETCH_ASSOC)) {
@@ -160,6 +170,7 @@ for ($i=0; $i < count($queries); $i++) {
         }
         else if ($config['dbms'] == 'postgres') {
             $query = replace_placeholder($queries[$i]["query"]);
+            var_dump($queries[$i]["params"]);
             $result = oldschool_postgres_query($config, $query, $queries[$i]["params"]);
         }
         else if ($config['dbms'] == 'mssql') {
@@ -172,4 +183,6 @@ for ($i=0; $i < count($queries); $i++) {
     echo '<';
     print_var($result);
     echo PHP_EOL;
+
+    break;
 }

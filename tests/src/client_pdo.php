@@ -24,12 +24,12 @@ function pdo_query($config, $query, $parameters)
         {
             $stmt = $pdo->prepare($query);
             $stmt->execute($parameters ?? []);
-            $result = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $result = $stmt->fetchAll();
         }
         else
         {
             $stmt = $pdo->query($query);
-            $result = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $result = $stmt->fetchAll();
         }
         return $result;
 

@@ -331,7 +331,11 @@ class Postgres:
                     data = ""
 
                 row.append(data)
-                idx += 4 + column_length
+
+                if column_length > -1:
+                    idx += 4 + column_length
+                else:
+                    idx += 4
 
             rows.append(row)
 
