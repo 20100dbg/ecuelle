@@ -1,0 +1,311 @@
+/* Minimal UI stylesheet for Ecuelle
+   Designed for the supplied HTML structure; no Bulma dependency. */
+
+:root {
+  color-scheme: dark;
+  --bg: #171a21;
+  --surface: #202630;
+  --surface-raised: #28313d;
+  --border: #394554;
+  --text: #e7edf4;
+  --muted: #a7b3c2;
+  --accent: #55a6e8;
+  --accent-hover: #78b9ed;
+  --danger: #ff7777;
+  --radius: 6px;
+  --space: 0.75rem;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 850px;
+  min-height: 100%;
+  background: var(--bg);
+}
+
+body {
+  min-width: 850px;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0.75rem;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.45;
+}
+
+#app,
+.my-container {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+/* Top navigation / status bar */
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.navbar-menu,
+.navbar-start,
+.navbar-end,
+.navbar-item,
+.navbar-brand,
+.buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.navbar-menu {
+  flex: 1 1 auto;
+  justify-content: space-between;
+}
+
+.navbar-end {
+  margin-left: auto;
+}
+
+.navbar-item,
+.navbar p {
+  margin: 0;
+}
+
+.buttons {
+  gap: 0.4rem;
+}
+
+p {
+  margin: 0.5rem 0;
+}
+
+/* Controls */
+button,
+.button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.button,
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.15rem;
+  padding: 0.4rem 0.75rem;
+  color: #fff;
+  background: #286da5;
+  border: 1px solid #347fb9;
+  border-radius: 5px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover,
+button:hover {
+  background: #347fb9;
+}
+
+.input,
+input,
+select,
+textarea {
+  min-width: 0;
+  padding: 0.45rem 0.6rem;
+  color: var(--text);
+  background: #151a22;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+
+.input:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+}
+
+/* Outer history table: it must never grow to fit long cell content. */
+#app > .table-container {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: visible;
+}
+
+#app > .table-container > table {
+  width: 100%;
+  max-width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+/* First column is the timestamp; the second gets the remaining width. */
+#app > .table-container > table > tbody > tr > td:first-child {
+  width: 180px;
+}
+
+#app > .table-container > table > tbody > tr > td {
+  min-width: 0;
+  padding: 0.7rem;
+  vertical-align: top;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+#app > .table-container > table > tbody > tr:nth-child(even) > td {
+  background: #1c232d;
+}
+
+/* SQL and errors should wrap rather than widen the parent table. */
+code {
+  display: block;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.92em;
+}
+
+.error {
+  margin: 0.55rem 0;
+  padding: 0.5rem 0.65rem;
+ /* color: var(--danger);*/
+  background: rgb(255 100 100 / 8%);
+  border-left: 3px solid var(--danger);
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+}
+
+/* Expandable result area */
+details {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 0.65rem;
+  padding: 0.55rem;
+  background: rgb(0 0 0 / 12%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+summary {
+  cursor: pointer;
+  color: var(--accent-hover);
+  font-weight: 600;
+  user-select: none;
+}
+
+summary:hover {
+  color: #a4d5fb;
+}
+
+/* Nested result-table wrapper: the scrollbar belongs here, not on the page. */
+details > .table-container {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 0.6rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-gutter: stable;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+/* Let the result table be as wide as its contents.
+   Its wrapper clips it and provides horizontal scrolling. */
+details > .table-container > table.data {
+  width: max-content;
+  min-width: 100%;
+  max-width: none;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+
+table.data th,
+table.data td {
+  padding: 0.45rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+}
+
+table.data th {
+  position: sticky;
+  top: 0;
+  color: #f2f6fa;
+  background: var(--surface-raised);
+  font-weight: 650;
+}
+
+table.data td {
+  background: #1b222c;
+}
+
+table.data tbody tr:nth-child(even) td {
+  background: #222b36;
+}
+
+/* Scrollbar styling (supported browsers only). */
+details > .table-container {
+  scrollbar-width: thin;
+  scrollbar-color: #59697c #1a2029;
+}
+
+details > .table-container::-webkit-scrollbar {
+  height: 10px;
+}
+
+details > .table-container::-webkit-scrollbar-track {
+  background: #1a2029;
+}
+
+details > .table-container::-webkit-scrollbar-thumb {
+  background: #59697c;
+  border: 2px solid #1a2029;
+  border-radius: 10px;
+}
+
+@media (max-width: 900px) {
+  body {
+    padding: 0.5rem;
+  }
+
+  #app > .table-container > table > tbody > tr > td:first-child {
+    width: 150px;
+  }
+}
